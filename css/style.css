@@ -45,7 +45,7 @@ input[type="range"] { accent-color: #44ff44; min-width: 0; }
 .settings label { flex: 1 1 150px; display: flex; flex-direction: column; gap: 6px; color: #aaa; font-size: 0.9em; }
 button[aria-pressed="true"] { background: #44ff44; color: #111; }
 .readouts { display: flex; flex-wrap: wrap; gap: 10px 40px; font-family: monospace; }
-.readouts div { color: #aaa; }
+.readouts div, .readouts span { color: #aaa; }
 .readouts b { display: block; color: #44ff44; font-size: 2.2em; min-height: 1.2em; white-space: pre-wrap; }
 .note { color: #aaa; line-height: 1.5; }
 
@@ -67,8 +67,27 @@ button[aria-pressed="true"] { background: #44ff44; color: #111; }
 .marker span { position: absolute; bottom: 16px; left: 4px; transform: rotate(-45deg); transform-origin: bottom left; font-size: 20px; white-space: nowrap; }
 #jumps button { background: #222; border: 1px solid; border-radius: 4px; }
 
-.balance-row { display: grid; grid-template-columns: 90px 1fr 90px; align-items: center; gap: 15px; font-size: 1.2em; }
-.balance-row output { font-family: monospace; text-align: right; color: #44ff44; }
+.balance { display: flex; flex-wrap: wrap; gap: 30px; }
+.pad-frame { display: grid; grid-template-columns: auto 1fr; gap: 8px; flex: 0 1 430px; min-width: 0; color: #aaa; }
+.axis-y { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; }
+.axis-x { grid-column: 2; text-align: center; }
+.pad {
+  position: relative; aspect-ratio: 1; border: 1px solid #777; cursor: crosshair; touch-action: none; user-select: none;
+  /* guide lines at 0 dB */
+  background:
+    linear-gradient(#666, #666) calc(100% * var(--zero)) 0 / 1px 100% no-repeat,
+    linear-gradient(#666, #666) 0 calc(100% * (1 - var(--zero))) / 100% 1px no-repeat,
+    #111;
+}
+.dot {
+  position: absolute; left: calc(100% * var(--x)); bottom: calc(100% * var(--y)); transform: translate(-50%, 50%);
+  width: 30px; height: 30px; line-height: 26px; text-align: center; font-weight: bold;
+  border: 2px solid #999; border-radius: 50%; color: #999; pointer-events: none;
+}
+.dot.active { z-index: 1; background: #44ff44; border-color: #44ff44; color: #111; }
+.balance-side { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.balance-side .readouts div { min-width: 150px; }
+.balance-side .note { margin: 0; }
 
 #ticks { height: 34px; margin-top: 0; }
 .card .tick { width: auto; transform: translateX(-50%); padding: 4px; font-size: 0.85em; background: none; border: 0; color: #aaa; white-space: nowrap; }
