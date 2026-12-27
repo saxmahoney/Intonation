@@ -36,6 +36,8 @@ window.Intonation = window.Intonation || {};
   const centsToRatio = c => Math.pow(2, c / 1200);
   const ratioToCents = r => 1200 * Math.log2(r);
 
+  const midiToFreq = n => 440 * Math.pow(2, (n - 69) / 12);
+
   // Nearest equal-tempered note (A4 = 440), e.g. { name: 'A4', cents: -3.2 }
   function nearestNote(f) {
     const midi = 69 + 12 * Math.log2(f / 440);
@@ -43,5 +45,5 @@ window.Intonation = window.Intonation || {};
     return { name: NOTE_NAMES[mod12(n)] + (Math.floor(n / 12) - 1), cents: (midi - n) * 100 };
   }
 
-  I.tuning = { BASE_FREQ, NOTE_NAMES, temperaments, mod12, freq, centsToRatio, ratioToCents, nearestNote };
+  I.tuning = { BASE_FREQ, NOTE_NAMES, temperaments, mod12, freq, centsToRatio, ratioToCents, midiToFreq, nearestNote };
 })(window.Intonation);

@@ -28,33 +28,21 @@
         this.pos = 0;
         this.playing = false;
         this.ratios = [1];
-        this.kind = 'block';
+        this.bodies = [];
         this.target = this.log = 0;
         this.blocks = 0;
         this.click = this.table(0.006, t => Math.min(1, t / 0.0001) * Math.exp(-t / 0.0004));
-        this.makeBodies();
         this.port.onmessage = ({ data }) => {
           if (data.play) { this.cycle = -1e-9; this.log = this.target; }
           if ('play' in data) this.playing = data.play;
           if ('log' in data) this.target = data.log;
           if (data.ratios) { this.ratios = data.ratios; this.cycle = -1e-9; }
-          if (data.kind) this.kind = data.kind;
-          if (data.ratios || data.kind) this.makeBodies();
+          if (data.bodies) this.bodies = data.bodies;
           if (data.play) this.log = this.target;
         };
       }
       table(seconds, fn) {
         return Float32Array.from({ length: Math.ceil(seconds * sampleRate) }, (_, i) => fn(i / sampleRate));
-      }
-      // The ringing part of a slow beat, pitched per layer so rhythms can be told apart.
-      makeBodies() {
-        this.bodies = this.ratios.map(r => {
-          const rel = r / this.ratios[0];
-          if (this.kind === 'click') return null;
-          const [f, tau] = this.kind === 'block' ? [700 * rel, 0.014] : [261.63 * rel, 0.09];
-          return this.table(tau * 6, t => Math.min(1, t / 0.001) * Math.exp(-t / tau) *
-            (Math.sin(2 * Math.PI * f * t) + 0.4 * Math.sin(4 * Math.PI * f * t) + 0.15 * Math.sin(6 * Math.PI * f * t)));
-        });
       }
       add(table, late, gain) { // late: how many samples ago (0..1) the beat really fell
         if (!table || gain < 0.002) return;
@@ -90,6 +78,24 @@
         if (this.playing && this.blocks++ % 3 === 0) this.port.postMessage([currentTime, this.cycle]);
         return true;
       }
+    });
+  }
+
+  // The ringing part of a slow beat, pitched per layer so rhythms can be told apart.
+  // Built here rather than on the audio thread, so dragging the pitch slider can't cause dropouts.
+  const DECAY = { block: 0.014, note: 0.09 }; // seconds; a click has no ringing part
+  function makeBodies() {
+    const tau = DECAY[$('sound').value];
+    if (!tau) return [];
+    const rate = engine.ctx.sampleRate;
+    const rs = ratios();
+    return rs.map(r => {
+      const w = 2 * Math.PI * tuning.midiToFreq(+$('beatPitch').value) * r / rs[0];
+      return Float32Array.from({ length: Math.ceil(tau * 6 * rate) }, (_, i) => {
+        const t = i / rate;
+        return Math.min(1, t / 0.001) * Math.exp(-t / tau) *
+          (Math.sin(w * t) + 0.4 * Math.sin(2 * w * t) + 0.15 * Math.sin(3 * w * t));
+      });
     });
   }
 
@@ -143,7 +149,7 @@
         return;
       }
       history = [];
-      send({ ratios: ratios(), kind: $('sound').value, log: logRate });
+      send({ ratios: ratios(), bodies: makeBodies(), log: logRate });
     } else setSweep(0);
     playing = on;
     send({ play: on });
@@ -170,8 +176,23 @@
   $('rate').addEventListener('input', e => { setSweep(0); setRate(+e.target.value); });
   $('halve').addEventListener('click', () => { setSweep(0); setRate(logRate - 1); });
   $('double').addEventListener('click', () => { setSweep(0); setRate(logRate + 1); });
-  $('pattern').addEventListener('change', () => { history = []; send({ ratios: ratios() }); setRate(logRate); });
-  $('sound').addEventListener('change', e => send({ kind: e.target.value }));
+  $('pattern').addEventListener('change', () => { history = []; send({ ratios: ratios(), bodies: makeBodies() }); setRate(logRate); });
+
+  // Pitch of the beat sound itself, as a MIDI note number, remembered for each sound.
+  const beatPitch = { block: 77, note: 60 };
+  function showBeatPitch() {
+    const midi = beatPitch[$('sound').value];
+    $('beatPitch').disabled = !midi;
+    if (midi) $('beatPitch').value = midi;
+    $('beatPitchName').textContent = midi ? tuning.nearestNote(tuning.midiToFreq(midi)).name : 'none';
+  }
+  $('sound').addEventListener('change', () => { showBeatPitch(); send({ bodies: makeBodies() }); });
+  $('beatPitch').addEventListener('input', e => {
+    beatPitch[$('sound').value] = +e.target.value;
+    showBeatPitch();
+    send({ bodies: makeBodies() });
+  });
+  showBeatPitch();
   $('volume').addEventListener('input', e => { engine.volume = +e.target.value; });
 
   for (const [rate, label] of [[1, '60 BPM'], [20, '20 per sec'], [65.41, 'C2'], [130.81, 'C3'], [261.63, 'C4'], [440, 'A4']]) {

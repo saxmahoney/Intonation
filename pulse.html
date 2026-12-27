@@ -37,6 +37,7 @@
         <option value="click">Click</option>
       </select>
     </label>
+    <label><span>Starting note: <b id="beatPitchName"></b></span> <input type="range" id="beatPitch" min="45" max="93" step="1"></label>
     <label>Sweep time
       <select id="duration">
         <option value="15">15 seconds</option>
@@ -46,7 +47,7 @@
     </label>
     <label>Volume <input type="range" id="volume" min="0" max="0.5" step="0.01" value="0.25"></label>
   </div>
-  <p class="note">With several rhythms, the tempo shown is the slowest one.</p>
+  <p class="note">With several rhythms, the tempo and starting note shown are for the slowest one. The starting note is only the sound of each separate beat: it fades out as the beats fuse, and the tempo alone sets the final pitch.</p>
 </div>
 
 <script src="js/nav.js"></script>
