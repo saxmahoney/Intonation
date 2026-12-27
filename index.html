@@ -26,6 +26,7 @@
       <option value="square">Square Wave</option>
     </select>
     <select id="temperament" aria-label="Temperament"></select>
+    <label class="slider-group">Vibrato: <input type="range" id="vibrato" min="0" max="40" step="1" value="0"></label>
     <label for="frequencyInput">Manual Frequency:</label>
     <input type="text" id="frequencyInput" placeholder="Enter frequency (Hz)">
     <div class="btn-group">
@@ -35,11 +36,19 @@
   </div>
 
   <div class="panel">
-    <h3>Instrument</h3>
+    <h3>Sound</h3>
     <label class="slider-group">Vol: <input type="range" id="gainSel" min="0" max="0.5" step="0.01" value="0.25"></label>
-    <label class="slider-group">Vibrato: <input type="range" id="vibrato" min="0" max="40" step="1" value="0"></label>
-    <select id="presetSelect" aria-label="Instrument"></select>
+    <div class="btn-group">
+      <button id="modeMixture">Overtone mixture</button>
+      <button id="modeInstrument">Instrument</button>
+    </div>
+    <select id="mixtureSelect" aria-label="Overtone mixture"></select>
+    <select id="instrumentSelect" aria-label="Instrument"></select>
     <div id="overtones" class="overtone-grid"></div>
+    <div id="instrumentInfo">
+      <label class="check"><input type="checkbox" id="overtonesOnly"> Hear its overtones only</label>
+      <div id="about" class="about"></div>
+    </div>
   </div>
 </div>
 

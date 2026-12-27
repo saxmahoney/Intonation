@@ -82,7 +82,7 @@ window.Intonation = window.Intonation || {};
   }
 
   class Voice {
-    constructor(engine, frequency, { timbre, shape = 'sine', level = 1 }) {
+    constructor(engine, frequency, { timbre, shape = 'sine', level = 1, scale }) {
       const ctx = engine.ctx;
       const t = ctx.currentTime;
       this.ctx = ctx;
@@ -90,10 +90,11 @@ window.Intonation = window.Intonation || {};
       this.shape = shape;
       this.level = level;
       this.amps = I.timbres.partialAmps(timbre, frequency);
+      this.scale = scale; // optional fixed loudness scale, so changing one harmonic leaves the rest alone
       this.sources = [];
 
       this.out = ctx.createGain();     // level (and normalisation)
-      this.out.gain.value = level * headroom(this.amps);
+      this.out.gain.value = this.outputGain();
       this.release = ctx.createGain(); // note-off fade
       this.out.connect(this.release).connect(engine.bus);
       this.send = ctx.createGain();
@@ -165,6 +166,8 @@ window.Intonation = window.Intonation || {};
       }
     }
 
+    outputGain() { return this.level * (this.scale || headroom(this.amps)); }
+
     envelope(param, timbre, i, t) {
       const attack = timbre.attack * (1 + timbre.bloom * i / 8);
       param.setValueAtTime(0, t);
@@ -184,7 +187,7 @@ window.Intonation = window.Intonation || {};
 
     setLevel(level) {
       this.level = level;
-      this.out.gain.setTargetAtTime(level * headroom(this.amps), this.ctx.currentTime, GLIDE);
+      this.out.gain.setTargetAtTime(this.outputGain(), this.ctx.currentTime, GLIDE);
     }
 
     setHarmonic(i, amp) {
@@ -208,4 +211,5 @@ window.Intonation = window.Intonation || {};
   }
 
   I.Engine = Engine;
+  I.headroom = headroom;
 })(window.Intonation);

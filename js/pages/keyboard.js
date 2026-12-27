@@ -7,7 +7,7 @@
   const notes = new Map(); // note id -> { voice, holders }. Ids: key offset, or 'hz:440' for manual notes
   let timbre = timbres.all.pure;
   const temperament = () => $('temperament').value;
-  const shape = () => $('wave').value;
+  const shape = () => ($('wave').disabled ? 'sine' : $('wave').value);
 
   // A note sounds while anything holds it, so overlapping chords can share notes.
   function press(id, frequency, holder) {
@@ -117,10 +117,14 @@
 
   // --- Sound settings; all apply to notes already sounding ---
   for (const [id, t] of Object.entries(tuning.temperaments)) $('temperament').add(new Option(t.label, id));
-  timbres.fillSelect($('presetSelect'), { selected: 'pure' });
+  timbres.fillSelect($('mixtureSelect'), { selected: 'pure', kind: 'mixture' });
+  timbres.fillSelect($('instrumentSelect'), { selected: 'sax', kind: 'instrument' });
   const custom = new Option('Custom', 'custom');
   custom.disabled = true;
-  $('presetSelect').add(custom);
+  $('mixtureSelect').add(custom);
+
+  let mode = 'mixture';
+  let mixture = timbres.all.pure; // remembered while an instrument is selected
 
   const sliders = [];
   for (let i = 0; i < 8; i++) {
@@ -129,26 +133,40 @@
     row.innerHTML = `${i + 1}f: <input type="range" min="0" max="1" step="0.01">`;
     const input = row.querySelector('input');
     input.addEventListener('input', () => {
-      // Keep the instrument's attack, body and room; change only this harmonic.
-      const harmonics = timbre.harmonics.slice();
+      const harmonics = mixture.harmonics.slice();
       harmonics[i] = +input.value;
-      timbre = { ...timbre, harmonics };
-      $('presetSelect').value = 'custom';
-      for (const { voice } of notes.values()) {
-        voice.setHarmonic(i, timbres.partialAmps(timbre, voice.startFreq)[i]);
-      }
+      timbre = mixture = { ...mixture, harmonics };
+      $('mixtureSelect').value = 'custom';
+      for (const { voice } of notes.values()) voice.setHarmonic(i, harmonics[i]);
     });
     sliders.push(input);
     $('overtones').appendChild(row);
   }
-  const showHarmonics = () => sliders.forEach((s, i) => { s.value = timbre.harmonics[i] || 0; });
-  showHarmonics();
 
-  $('presetSelect').addEventListener('change', e => {
-    timbre = timbres.all[e.target.value];
-    showHarmonics();
+  // Mixtures: sliders are the whole sound. Instruments: sliders only show the overtone recipe.
+  function updateSound() {
+    const isMixture = mode === 'mixture';
+    const instrument = timbres.all[$('instrumentSelect').value];
+    const stripped = $('overtonesOnly').checked;
+    timbre = isMixture ? mixture : stripped ? timbres.overtonesOnly(instrument) : instrument;
+
+    $('modeMixture').setAttribute('aria-pressed', isMixture);
+    $('modeInstrument').setAttribute('aria-pressed', !isMixture);
+    $('mixtureSelect').hidden = !isMixture;
+    $('instrumentSelect').hidden = $('instrumentInfo').hidden = isMixture;
+    $('wave').disabled = !isMixture; // instruments are always built from sine waves
+    sliders.forEach((s, i) => { s.value = timbre.harmonics[i] || 0; s.disabled = !isMixture; });
+    timbres.showDescription($('about'), instrument);
+    $('about').classList.toggle('off', stripped);
     restartNotes();
-  });
+  }
+  $('modeMixture').addEventListener('click', () => { mode = 'mixture'; updateSound(); });
+  $('modeInstrument').addEventListener('click', () => { mode = 'instrument'; updateSound(); });
+  $('mixtureSelect').addEventListener('change', e => { mixture = timbres.all[e.target.value]; updateSound(); });
+  $('instrumentSelect').addEventListener('change', updateSound);
+  $('overtonesOnly').addEventListener('change', updateSound);
+  updateSound();
+
   $('wave').addEventListener('change', restartNotes);
   $('temperament').addEventListener('change', () => {
     for (const [id, { voice }] of notes) if (typeof id === 'number') voice.setFrequency(tuning.freq(id, temperament()));

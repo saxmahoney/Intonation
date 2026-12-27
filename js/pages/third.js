@@ -39,6 +39,9 @@
   }
 
   timbres.fillSelect($('timbre'), { selected: 'sax', sustainedOnly: true });
+  const describe = () => timbres.showDescription($('about'), timbres.all[$('timbre').value]);
+  $('timbre').addEventListener('change', describe);
+  describe();
   $('timbre').addEventListener('change', () => { if (voices) { stop(); play(); } });
   $('volume').addEventListener('input', e => { engine.volume = +e.target.value; });
   $('triadToggle').addEventListener('click', () => (voices ? stop() : play()));

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom Fundamental</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<h1>The note that isn't there</h1>
+<p class="intro">Take away the lowest frequency of a note and you still hear its pitch. Your ear infers it from the spacing of the overtones that remain.</p>
+<div class="canvas-container"><canvas id="waveformCanvas" class="periods"></canvas></div>
+<div class="card">
+  <div id="bars" class="bars"></div>
+  <div class="caption">
+    <b id="stepTitle"></b>
+    <span id="stepText"></span>
+  </div>
+  <div class="btn-group">
+    <button id="play" class="primary">Play</button>
+    <button id="back">&larr; Back</button>
+    <button id="next">Next &rarr;</button>
+  </div>
+  <div id="steps" class="btn-group"></div>
+  <div class="readouts">
+    <div>Lowest frequency playing<b id="lowest"></b></div>
+    <div>Pattern repeats at<b id="repeats"></b></div>
+  </div>
+  <div class="settings">
+    <label>Play as
+      <select id="tune">
+        <option value="steady">Steady note</option>
+        <option value="ode">Ode to Joy</option>
+      </select>
+    </label>
+    <label>Fundamental (1f)
+      <select id="fundamental">
+        <option value="110">A2 (110 Hz)</option>
+        <option value="165">E3 (165 Hz)</option>
+        <option value="220" selected>A3 (220 Hz)</option>
+        <option value="330">E4 (330 Hz)</option>
+      </select>
+    </label>
+    <label>Volume <input type="range" id="volume" min="0" max="0.5" step="0.01" value="0.25"></label>
+  </div>
+  <label class="check"><input type="checkbox" id="mask"> Cover the fundamental with low noise</label>
+  <p class="note">The noise is a fairness check. It hides anything really sounding at 1f, including a stray 1f made by the speakers: "1f alone" gets buried, but the phantom pitch survives. Click any bar to switch that harmonic on or off. Laptop speakers may not reproduce 110 or 165 Hz at all, so use the higher notes on them.</p>
+</div>
+
+<script src="js/nav.js"></script>
+<script src="js/tuning.js"></script>
+<script src="js/timbres.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/waveform.js"></script>
+<script src="js/pages/phantom.js"></script>
+</body>
+</html>

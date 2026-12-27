@@ -1,7 +1,7 @@
 // Idealised waveform display: every harmonic is drawn as if its peaks lined up at the left edge.
 window.Intonation = window.Intonation || {};
 (function (I) {
-  const SECONDS = 4 / 130.815; // four cycles of C3
+  const FOUR_CYCLES_OF_C3 = 4 / 130.815;
 
   const shapes = {
     sine: p => Math.cos(2 * Math.PI * p),
@@ -10,8 +10,9 @@ window.Intonation = window.Intonation || {};
     sawtooth: p => 1 - 2 * (p % 1),
   };
 
-  // getVoices() returns the sounding voices; getVolume() the master volume.
-  function createWaveform(canvas, getVoices, getVolume) {
+  // getVoices() returns the sounding voices; getVolume() the master volume;
+  // getSeconds() the time span shown.
+  function createWaveform(canvas, getVoices, getVolume, getSeconds = () => FOUR_CYCLES_OF_C3) {
     const g = canvas.getContext('2d');
     let running = false;
     let last = '';
@@ -29,7 +30,7 @@ window.Intonation = window.Intonation || {};
       requestAnimationFrame(draw);
       const voices = [...getVoices()];
       const w = canvas.clientWidth, h = canvas.clientHeight;
-      const key = JSON.stringify([w, h, getVolume(), voices.map(v => [v.frequency, v.level, v.shape, v.amps])]);
+      const key = JSON.stringify([w, h, getVolume(), getSeconds(), voices.map(v => [v.frequency, v.level, v.shape, v.amps])]);
       if (key === last) return;
       last = key;
       canvas.width = w; // also clears
@@ -43,7 +44,7 @@ window.Intonation = window.Intonation || {};
         const norm = v.level / Math.max(1, Math.sqrt(v.amps.reduce((s, a) => s + a * a, 0)));
         v.amps.forEach((amp, i) => {
           if (amp < 0.005) return;
-          const cyclesPerPixel = v.frequency * (i + 1) * SECONDS / w;
+          const cyclesPerPixel = v.frequency * (i + 1) * getSeconds() / w;
           for (let x = 0; x < w; x++) ys[x] += norm * amp * fn(x * cyclesPerPixel);
         });
         for (let x = 0; x < w; x++) sum[x] += ys[x];

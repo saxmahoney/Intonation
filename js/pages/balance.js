@@ -63,6 +63,9 @@
   for (const [id, t] of Object.entries(tuning.temperaments)) $('temperament').add(new Option(t.label, id));
   $('temperament').value = 'just';
   timbres.fillSelect($('timbre'), { selected: 'horn', sustainedOnly: true });
+  const describe = () => timbres.showDescription($('about'), timbres.all[$('timbre').value]);
+  $('timbre').addEventListener('change', describe);
+  describe();
 
   $('play').addEventListener('click', () => (voices ? stop() : play()));
   I.spaceToggles($('play'));

@@ -103,3 +103,23 @@ button[aria-pressed="true"] { background: #44ff44; color: #111; }
   .panel:not(:last-child) { border-right: 0; }
   .btn-group { flex-wrap: wrap; }
 }
+
+/* What an instrument adds beyond its overtones */
+.about { font-size: 0.85em; color: #bbb; line-height: 1.4; }
+.about ul { margin: 6px 0 0; padding-left: 18px; }
+.about.off ul { opacity: 0.4; text-decoration: line-through; }
+.check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: #44ff44; }
+
+/* Phantom fundamental */
+.bars { display: flex; gap: 10px; }
+.card .bar { position: relative; flex: 1; min-width: 0; height: 190px; padding: 0 0 46px; background: none; border: 0; color: #888; }
+.bar .fill { position: absolute; bottom: 46px; left: 12%; width: 76%; border: 2px dashed #777; border-radius: 4px 4px 0 0; }
+.bar[aria-pressed="true"] { color: #eee; }
+.bar[aria-pressed="true"] .fill { background: #44ff44; border: 0; }
+.bar b { position: absolute; bottom: 22px; left: 0; right: 0; font-size: 1.1em; }
+.bar small { position: absolute; bottom: 4px; left: 0; right: 0; white-space: nowrap; }
+.caption { font-size: 1.2em; min-height: 3em; line-height: 1.4; }
+.caption b { display: block; font-size: 1.25em; color: #44ff44; }
+.periods { background: linear-gradient(to right, #666 1px, transparent 1px) 0 0 / calc(100% / var(--repeats, 4)) 100%; }
+@media (max-width: 720px) { .bars { gap: 2px; } .bar small { font-size: 0.6em; } }

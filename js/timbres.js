@@ -30,14 +30,16 @@ window.Intonation = window.Intonation || {};
   }
 
   const inst = (label, group, spec) => ({ ...natural, label, group, ...spec });
-  const mix = (label, harmonics) => ({ label, group: 'Harmonic mixes', harmonics, attack: 0.01, bloom: 0, flicker: 0, room: 0 });
+  // A mixture is overtones and nothing else: every other parameter is off, or the same for all.
+  const MIXTURES = 'Overtone mixtures';
+  const mix = (label, harmonics) => ({ label, group: MIXTURES, harmonics, attack: 0.01, bloom: 0, flicker: 0, room: 0 });
+  const isMixture = t => t.group === MIXTURES;
 
   const timbres = {
     pure: mix('Pure (1f only)', [1, 0, 0, 0, 0, 0, 0, 0]),
     default: mix('Default Mix', [1, 0.5, 0.33, 0.25, 0.2, 0.17, 0.15, 0.13]),
     clarinet: mix('Odd harmonics only', [1, 0, 0.5, 0, 0.25, 0, 0.1, 0]),
     organ: mix('Drawbar Organ', [1, 0.8, 0.6, 0.8, 0.4, 0.3, 0.2, 0.5]),
-    phantom: mix('Phantom Fundamental', [0, 1.0, 0.75, 0.5, 0.4, 0.3, 0.2, 0.15]),
     vowel_ah: mix('Vowel Ah', [0.8, 1.0, 0.9, 0.5, 0.2, 0, 0, 0]),
     vowel_oo: mix('Vowel Oo', [1.0, 0.4, 0.1, 0, 0, 0, 0, 0]),
     vowel_ee: mix('Vowel Ee', [1.0, 0.2, 0.1, 0.1, 0.4, 0.7, 1.0, 0.8]),
@@ -91,14 +93,43 @@ window.Intonation = window.Intonation || {};
       a * resonance((i + 1) * f0, timbre.formants) / resonance((i + 1) * C4, timbre.formants));
   }
 
-  // Fill a <select>. sustainedOnly drops sounds that die away while you are still adjusting them.
-  function fillSelect(select, { selected, sustainedOnly = false } = {}) {
+  // The same overtone recipe with everything else about the instrument removed.
+  const overtonesOnly = t => mix(t.label, t.harmonics);
+
+  // What an instrument does besides its overtone recipe, read from the actual settings.
+  function describe(t) {
+    if (isMixture(t)) return [];
+    const list = [];
+    const ms = Math.round(t.attack * 1000);
+    list.push(['Attack', `reaches full level in about ${ms} ms (mixtures: 10 ms)` +
+      (t.bloom ? `; upper overtones arrive ${t.bloom > 1 ? 'clearly' : 'slightly'} later` : '')]);
+    if (t.decay) list.push(['Decay', 'dies away like a struck or plucked string, upper overtones first']);
+    if (t.formants) {
+      list.push(['Resonance', `boosts whatever falls near ${t.formants.map(f => f[0]).join(', ')} Hz, so the overtone balance changes from note to note`]);
+    }
+    if (t.breath) list.push(['Noise', `${t.breath > 0.02 ? 'clearly audible' : t.breath > 0.01 ? 'some' : 'a trace of'} breath or bow noise`]);
+    if (t.flicker) list.push(['Flicker', `overtones waver randomly in loudness (about ${Math.round(t.flicker * 100)}%)`]);
+    if (t.room) list.push(['Room', `${t.room >= 0.3 ? 'more' : 'light'} reverb`]);
+    return list;
+  }
+
+  function showDescription(el, t) {
+    const items = describe(t);
+    el.innerHTML = items.length
+      ? '<b>Added beyond overtones:</b><ul>' + items.map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('') + '</ul>'
+      : '<b>Overtones only:</b> nothing else is added to this sound.';
+  }
+
+  // Fill a <select>. kind limits it to 'mixture' or 'instrument'; sustainedOnly drops sounds
+  // that die away while you are still adjusting them.
+  function fillSelect(select, { selected, kind, sustainedOnly = false } = {}) {
     const groups = {};
     for (const [id, t] of Object.entries(timbres)) {
       if (sustainedOnly && t.decay) continue;
+      if (kind && isMixture(t) !== (kind === 'mixture')) continue;
       if (!groups[t.group]) {
         groups[t.group] = document.createElement('optgroup');
-        groups[t.group].label = t.group;
+        groups[t.group].label = isMixture(t) ? MIXTURES : 'Instruments: ' + t.group;
         select.appendChild(groups[t.group]);
       }
       groups[t.group].appendChild(new Option(t.label, id));
@@ -106,5 +137,5 @@ window.Intonation = window.Intonation || {};
     select.value = selected;
   }
 
-  I.timbres = { all: timbres, partialAmps, fillSelect };
+  I.timbres = { all: timbres, partialAmps, overtonesOnly, showDescription, fillSelect };
 })(window.Intonation);
