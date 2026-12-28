@@ -8,7 +8,7 @@ dependencies: open `index.html`.
 | `index.html` | Keyboard with temperaments, instruments, a harmonic mixer, a chorale (keys Q to O) and MIDI input |
 | `phantom.html` | Remove the fundamental and still hear its pitch; step through with the arrow keys |
 | `third.html` | Slide the third of a C major chord until it sounds in tune |
-| `balance.html` | Set the loudness of each chord member and compare two balances |
+| `balance.html` | Set the loudness of a chord's third, fifth and seventh against its root |
 | `pulse.html` | Speed up a beat until it becomes a pitch, and polyrhythms until they become chords |
 
 On the activity pages the space bar starts and stops the sound.

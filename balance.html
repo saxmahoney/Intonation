@@ -8,23 +8,26 @@
 </head>
 <body>
 <h1>What sounds balanced?</h1>
-<p class="intro">Same notes, same tuning: drag the point to change only how loud the third and fifth are. Set one balance in A, another in B, and flip between them.</p>
+<p class="intro">Same notes, same tuning: drag the point, or use the sliders, to change only how loud each part of the chord is.</p>
 <div class="canvas-container"><canvas id="waveformCanvas"></canvas></div>
 <div class="card">
   <div class="balance">
     <div class="pad-frame">
       <span class="axis-y">Third &rarr;</span>
       <div id="pad" class="pad" tabindex="0" role="group" aria-label="Balance of third and fifth. Left and right arrows change the fifth, up and down the third.">
-        <span id="dotA" class="dot">A</span>
-        <span id="dotB" class="dot">B</span>
+        <span id="dot" class="dot"></span>
       </div>
       <span class="axis-x">Fifth &rarr;</span>
     </div>
     <div class="balance-side">
-      <div class="readouts">
-        <div>Third<b id="thirdLevel"></b></div>
-        <div>Fifth<b id="fifthLevel"></b></div>
-      </div>
+      <label id="thirdRow">
+        <span class="readouts"><span>Third<b id="thirdLevel"></b></span></span>
+        <input class="big-slider" type="range" id="third" min="-36" max="6" step="0.5">
+      </label>
+      <label id="fifthRow">
+        <span class="readouts"><span>Fifth<b id="fifthLevel"></b></span></span>
+        <input class="big-slider" type="range" id="fifth" min="-36" max="6" step="0.5">
+      </label>
       <label id="seventhRow">
         <span class="readouts"><span>Seventh<b id="seventhLevel"></b></span></span>
         <input class="big-slider" type="range" id="seventh" min="-36" max="6" step="0.5">
@@ -34,10 +37,6 @@
   </div>
   <div class="btn-group">
     <button id="play" class="primary">Play Chord</button>
-    <button id="slotA">Balance A</button>
-    <button id="slotB">Balance B</button>
-  </div>
-  <div class="btn-group">
     <button id="even">All equal</button>
     <button id="pyramid">Root &gt; 5th &gt; 3rd &gt; 7th</button>
     <button id="scramble">Scramble</button>

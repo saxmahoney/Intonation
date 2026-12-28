@@ -14,9 +14,8 @@
   const SILENT = -36, LOUDEST = 6; // ends of each scale, in dB; the bottom means off
   const gain = db => (db <= SILENT ? 0 : Math.pow(10, db / 20));
 
-  // Two independent balances to flip between.
-  const slots = { A: [0, 0, 0, 0], B: [0, 0, 0, 0] };
-  let slot = 'A';
+  // Level of each chord member in dB. The square and the sliders both read and write this.
+  let levels = [0, 0, 0, 0];
   let voices = null;
 
   const notes = () => CHORDS[$('chord').value].notes;
@@ -32,8 +31,8 @@
   // --- The square: fifth across, third up ---
   const pad = $('pad');
   function setPoint(fifth, third) {
-    slots[slot][FIFTH] = clamp(fifth);
-    slots[slot][THIRD] = clamp(third);
+    levels[FIFTH] = clamp(fifth);
+    levels[THIRD] = clamp(third);
     refresh();
   }
   function followPointer(e) {
@@ -51,32 +50,30 @@
     const move = { ArrowLeft: [-0.5, 0], ArrowRight: [0.5, 0], ArrowDown: [0, -0.5], ArrowUp: [0, 0.5] }[e.key];
     if (!move) return;
     e.preventDefault();
-    setPoint(slots[slot][FIFTH] + move[0], slots[slot][THIRD] + move[1]);
+    setPoint(levels[FIFTH] + move[0], levels[THIRD] + move[1]);
   });
   pad.style.setProperty('--zero', position(0));
 
-  $('seventh').addEventListener('input', e => { slots[slot][SEVENTH] = +e.target.value; refresh(); });
+  // --- Sliders ---
+  const sliders = [['third', THIRD], ['fifth', FIFTH], ['seventh', SEVENTH]];
+  for (const [id, i] of sliders) {
+    $(id).addEventListener('input', e => { levels[i] = +e.target.value; refresh(); });
+  }
 
   function refresh() {
-    const levels = slots[slot];
-    $('thirdLevel').textContent = label(levels[THIRD]);
-    $('fifthLevel').textContent = label(levels[FIFTH]);
-    $('seventhLevel').textContent = label(levels[SEVENTH]);
-    $('seventh').value = levels[SEVENTH];
-    $('seventhRow').hidden = notes().length <= SEVENTH;
-    if (voices) voices.forEach((v, i) => v.setLevel(gain(levels[i])));
-    for (const s of ['A', 'B']) {
-      const dot = $('dot' + s);
-      dot.style.setProperty('--x', position(slots[s][FIFTH]));
-      dot.style.setProperty('--y', position(slots[s][THIRD]));
-      dot.classList.toggle('active', s === slot);
-      $('slot' + s).setAttribute('aria-pressed', s === slot);
+    for (const [id, i] of sliders) {
+      $(id).value = levels[i];
+      $(id + 'Level').textContent = label(levels[i]);
     }
+    $('seventhRow').hidden = notes().length <= SEVENTH;
+    $('dot').style.setProperty('--x', position(levels[FIFTH]));
+    $('dot').style.setProperty('--y', position(levels[THIRD]));
+    if (voices) voices.forEach((v, i) => v.setLevel(gain(levels[i])));
   }
 
   function play() {
     const timbre = timbres.all[$('timbre').value];
-    voices = notes().map((_, i) => engine.play(frequency(i), { timbre, level: gain(slots[slot][i]) }));
+    voices = notes().map((_, i) => engine.play(frequency(i), { timbre, level: gain(levels[i]) }));
     $('play').textContent = 'Stop Chord';
   }
   function stop() {
@@ -85,7 +82,7 @@
     $('play').textContent = 'Play Chord';
   }
   function restart() { if (voices) { stop(); play(); } refresh(); }
-  function setLevels(levels) { slots[slot] = levels; refresh(); }
+  function setLevels(newLevels) { levels = newLevels; refresh(); }
 
   for (const [id, c] of Object.entries(CHORDS)) $('chord').add(new Option(c.label, id));
   for (const [id, t] of Object.entries(tuning.temperaments)) $('temperament').add(new Option(t.label, id));
@@ -102,8 +99,6 @@
     if (voices) voices.forEach((v, i) => v.setFrequency(frequency(i)));
   });
   $('volume').addEventListener('input', e => { engine.volume = +e.target.value; });
-  $('slotA').addEventListener('click', () => { slot = 'A'; refresh(); });
-  $('slotB').addEventListener('click', () => { slot = 'B'; refresh(); });
   $('even').addEventListener('click', () => setLevels([0, 0, 0, 0]));
   $('pyramid').addEventListener('click', () => setLevels([0, -8, -3, -10]));
   $('scramble').addEventListener('click', () => setLevels([0, ...[1, 2, 3].map(() => clamp(Math.random() * 24 - 18))]));
