@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhythm to Pitch</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<h1>When does a rhythm become a note?</h1>
+<p class="intro">Speed up a steady beat until the beats fuse into a pitch. Then try two or three rhythms at once: a 2-against-3 polyrhythm turns into a perfect fifth.</p>
+<div class="card">
+  <canvas id="beatCanvas" aria-label="The last two seconds of beats"></canvas>
+  <div class="readouts">
+    <div>Beats per minute<b id="bpm"></b></div>
+    <div>Beats per second (Hz)<b id="hz"></b></div>
+    <div>Pitch<b id="note"></b></div>
+  </div>
+  <div>
+    <input class="big-slider" type="range" id="rate" min="-1" max="9.9658" step="0.001" aria-label="Tempo">
+    <div id="ticks" class="scale"></div>
+  </div>
+  <div class="btn-group">
+    <button id="play" class="primary">Play</button>
+    <button id="slower">Slow down</button>
+    <button id="faster">Speed up</button>
+    <button id="halve">Half tempo (octave down)</button>
+    <button id="double">Double tempo (octave up)</button>
+  </div>
+  <p id="error" class="note" hidden>This browser could not start the beat generator. Try a current version of Chrome, Firefox or Safari.</p>
+  <div class="settings">
+    <label>Rhythm <select id="pattern"></select></label>
+    <label>Beat sound
+      <select id="sound">
+        <option value="block">Wood block</option>
+        <option value="note">Plucked note</option>
+        <option value="click">Click</option>
+      </select>
+    </label>
+    <label><span>Starting note: <b id="beatPitchName"></b></span> <input type="range" id="beatPitch" min="45" max="93" step="1"></label>
+    <label>Sweep time
+      <select id="duration">
+        <option value="15">15 seconds</option>
+        <option value="30" selected>30 seconds</option>
+        <option value="60">60 seconds</option>
+      </select>
+    </label>
+    <label>Volume <input type="range" id="volume" min="0" max="0.5" step="0.01" value="0.25"></label>
+  </div>
+  <p class="note">With several rhythms, the tempo and starting note shown are for the slowest one. The starting note is only the sound of each separate beat: it fades out as the beats fuse, and the tempo alone sets the final pitch.</p>
+</div>
+
+<script src="js/nav.js"></script>
+<script src="js/tuning.js"></script>
+<script src="js/timbres.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/pages/pulse.js"></script>
+</body>
+</html>

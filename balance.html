@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chord Balance</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<h1>What sounds balanced?</h1>
+<p class="intro">Same notes, same tuning: drag the point, or use the sliders, to change only how loud each part of the chord is.</p>
+<div class="canvas-container"><canvas id="waveformCanvas"></canvas></div>
+<div class="card">
+  <div class="balance">
+    <div class="pad-frame">
+      <span class="axis-y">Third &rarr;</span>
+      <div id="pad" class="pad" tabindex="0" role="group" aria-label="Balance of third and fifth. Left and right arrows change the fifth, up and down the third.">
+        <span id="dot" class="dot"></span>
+      </div>
+      <span class="axis-x">Fifth &rarr;</span>
+    </div>
+    <div class="balance-side">
+      <label id="thirdRow">
+        <span class="readouts"><span>Third<b id="thirdLevel"></b></span></span>
+        <input class="big-slider" type="range" id="third" min="-36" max="6" step="0.5">
+      </label>
+      <label id="fifthRow">
+        <span class="readouts"><span>Fifth<b id="fifthLevel"></b></span></span>
+        <input class="big-slider" type="range" id="fifth" min="-36" max="6" step="0.5">
+      </label>
+      <label id="seventhRow">
+        <span class="readouts"><span>Seventh<b id="seventhLevel"></b></span></span>
+        <input class="big-slider" type="range" id="seventh" min="-36" max="6" step="0.5">
+      </label>
+      <p class="note">Levels are relative to the root, which stays at 0 dB. The lines on the square mark where the third or fifth is as loud as the root; at the left or bottom edge it is off.</p>
+    </div>
+  </div>
+  <div class="btn-group">
+    <button id="play" class="primary">Play Chord</button>
+    <button id="even">All equal</button>
+    <button id="pyramid">Root &gt; 5th &gt; 3rd &gt; 7th</button>
+    <button id="scramble">Scramble</button>
+  </div>
+  <div class="settings">
+    <label>Chord <select id="chord"></select></label>
+    <label>Voicing
+      <select id="voicing">
+        <option value="close">Close</option>
+        <option value="open">Root an octave lower</option>
+      </select>
+    </label>
+    <label>Tuning <select id="temperament"></select></label>
+    <label>Sound <select id="timbre"></select></label>
+    <label>Volume <input type="range" id="volume" min="0" max="0.5" step="0.01" value="0.25"></label>
+  </div>
+  <div id="about" class="about"></div>
+</div>
+
+<script src="js/nav.js"></script>
+<script src="js/tuning.js"></script>
+<script src="js/timbres.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/waveform.js"></script>
+<script src="js/pages/balance.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tune the Third</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<h1>Where's the 3rd?</h1>
+<p class="intro">C and G are fixed. Slide the note between them until the chord sounds in tune to you, then show the markers.</p>
+<div class="canvas-container"><canvas id="waveformCanvas"></canvas></div>
+<div class="card">
+  <div class="pitch-row">
+    <span>Eb4</span>
+    <div>
+      <div id="markers" class="scale"></div>
+      <input class="big-slider" type="range" id="triadSlider" min="294" max="503" step="0.1" value="398.5" aria-label="Pitch of the third">
+    </div>
+    <span>F4</span>
+  </div>
+  <div class="btn-group">
+    <button id="triadToggle" class="primary">Play Trio</button>
+    <button id="nudgeDown">-1 Cent</button>
+    <button id="nudgeUp">+1 Cent</button>
+    <button id="toggleMarkers">Show Markers</button>
+  </div>
+  <div id="answers" hidden>
+    <div class="readouts">
+      <div>Ratio to C<b id="ratio"></b></div>
+      <div>Cents above C<b id="cents"></b></div>
+      <div>Beating<b id="beats"></b></div>
+    </div>
+    <p class="note">Beating is the 4th harmonic of the third against the 5th harmonic of C. A pure tone has no such harmonics, so try the same tuning with "Pure" and hear how much harder it is.</p>
+    <div id="jumps" class="btn-group"></div>
+  </div>
+  <div class="settings">
+    <label>Sound <select id="timbre"></select></label>
+    <label>Volume <input type="range" id="volume" min="0" max="0.5" step="0.01" value="0.25"></label>
+  </div>
+  <div id="about" class="about"></div>
+</div>
+
+<script src="js/nav.js"></script>
+<script src="js/tuning.js"></script>
+<script src="js/timbres.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/waveform.js"></script>
+<script src="js/pages/third.js"></script>
+</body>
+</html>
